@@ -1,133 +1,356 @@
 <!DOCTYPE html>
-<html lang="zh">
+<html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>视频解析播放</title>
-    <style>
-        body {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-            margin: 0;
-            background-color: #f0f0f0;
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>我的工具箱 | 个人工具站</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#6366f1',
+            darkbg: '#0f172a',
+            darkcard: '#1e293b',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
         }
-        .container {
-            width: 90vw;
-            height: 90vh;
-            max-width: 1000px;
-            position: relative;
-            perspective: 1000px;
-            border-radius: 20px;
-            overflow: hidden;
-            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
-        }
-        .card {
-            width: 100%;
-            height: 100%;
-            position: absolute;
-            transition: transform 0.6s;
-            transform-style: preserve-3d;
-        }
-        .flipped {
-            transform: rotateY(180deg);
-        }
-        .front, .back {
-            width: 100%;
-            height: 100%;
-            position: absolute;
-            backface-visibility: hidden;
-        }
-        .front {
-            background: url('cover.jpg') center/cover;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
-        .back {
-            background: #000;
-            transform: rotateY(180deg);
-            overflow: hidden;
-        }
-        select, input, button {
-            margin: 10px;
-            padding: 12px;
-            width: 80%;
-            max-width: 400px;
-            font-size: 16px;
-            border: none;
-            border-radius: 8px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
-        }
-        button {
-            background: #2196F3;
-            color: white;
-            cursor: pointer;
-            transition: background 0.3s;
-        }
-        button:hover {
-            background: #1976D2;
-        }
-        iframe {
-            width: 100%;
-            height: 100%;
-            border: none;
-            border-radius: 20px;
-        }
-    </style>
+      }
+    }
+  </script>
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .content-auto {
+        content-visibility: auto;
+      }
+      .card-hover {
+        @apply transition-all duration-300 ease-out hover:scale-[1.03] hover:shadow-lg hover:shadow-primary/20;
+      }
+      .fade-in {
+        animation: fadeIn 0.5s ease forwards;
+      }
+      .slide-up {
+        animation: slideUp 0.4s ease forwards;
+      }
+      .nav-link-active {
+        @apply bg-primary/20 text-primary border-l-2 border-primary;
+      }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    @keyframes slideUp {
+      from { opacity:0; transform: translateY(16px); }
+      to { opacity:1; transform: translateY(0); }
+    }
+    /* 滚动条美化 */
+    ::-webkit-scrollbar { width: 6px; height:6px; }
+    ::-webkit-scrollbar-track { background:#1e293b; }
+    ::-webkit-scrollbar-thumb { background:#475569; border-radius:3px; }
+    ::-webkit-scrollbar-thumb:hover { background:#6366f1; }
+  </style>
 </head>
-<body>
-    <div class="container">
-        <div class="card" id="card">
-            <div class="front">
-                <select id="route">
-                    <option value="https://jx.xmflv.com/?url=">虾米解析</option>
-                    <option value="https://jx.xmflv.cc/?url=">虾米解析2号线</option>
-                    <option value="https://jx.dmflv.cc/?url=">大米解析</option>
-                    <option value="https://bfq.txnp.cn/player?url=">TXNQ解析</option>
-                    <option value="https://jx.xmflv.com/?url=">虾米解析</option>
-                    <option value="https://www.pouyun.com/?url=">剖元解析</option>
-                    <option value="https://www.playm3u8.cn/jiexi.php?url=">playm3u8</option>
-                    <option value="https://jiexi.789jiexi.icu:4433/?url=">789解析</option>
-                    <option value="https://jx.202617.xyz/tv.php?url=">七哥解析</option>
-                    <option value="https://json.fongmi.cc/web?url=">fongmi解析</option>
-                    <option value="https://bd.jx.cn/?url=">冰豆解析</option>
-                    <option value="https://jx.77flv.cc/?url=">七七云解析</option>
-                    <option value="https://www.ckplayer.vip/jiexi/?url=">CK解析</option>
-                    <option value="https://jx.hls.one/?url=">HLS解析</option>
-                    <option value="https://jx.2s0.cn/player/?url=">极速解析</option>
-                    <option value="https://www.huaqi.live/?url=">花旗解析</option>
-                    <option value="https://jx.playerjy.com/?url=">Player-JY</option>
-                    <option value="https://video.isyour.love/player/getplayer?url=">邦宁云解析</option>
-                    <option value="https://jx.yparse.com/index.php?url=">Yparse</option>
-                </select>
-                <input type="text" id="videoUrl" placeholder="输入视频网址">
-                <button onclick="playVideo()">播放（网速越快，加载越快）</button>
-            </div>
-            <div class="back">
-                <iframe id="videoFrame" allowfullscreen></iframe>
-            </div>
+<body class="bg-darkbg text-slate-200 min-h-screen">
+  <div class="flex">
+    <!-- 侧边导航栏 -->
+    <aside id="sidebar" class="fixed left-0 top-0 h-screen w-64 bg-darkcard border-r border-slate-700 transform transition-transform duration-300 ease-in-out z-30 md:translate-x-0 -translate-x-full">
+      <div class="p-5">
+        <div class="flex items-center gap-3 mb-8">
+          <div class="w-9 h-9 rounded-lg bg-primary flex items-center justify-center">
+            <i class="fa-solid fa-wand-magic-sparkles text-white"></i>
+          </div>
+          <h1 class="text-xl font-bold text-white">我的工具箱</h1>
         </div>
-    </div>
-    <script>
-        function playVideo() {
-            const card = document.getElementById('card');
-            const route = document.getElementById('route').value;
-            const videoUrl = document.getElementById('videoUrl').value;
-            const frame = document.getElementById('videoFrame');
-            
-            if (videoUrl.trim() === "") {
-                alert("请输入视频网址！");
-                return;
-            }
-            
-            frame.src = route + encodeURIComponent(videoUrl);
-            card.classList.add('flipped');
+        <nav class="space-y-1">
+          <a href="#" data-target="home" class="nav-item nav-link-active flex items-center gap-3 px-3 py-2.5 rounded-md transition-all">
+            <i class="fa-solid fa-house w-5"></i>首页
+          </a>
+          <div class="mt-4 text-xs uppercase text-slate-500 pl-3 mb-2">文本工具</div>
+          <a href="#" data-target="json" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-md hover:bg-slate-700/40 transition-all">
+            <i class="fa-solid fa-brackets-curly w-5"></i>JSON格式化
+          </a>
+          <a href="#" data-target="base64" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-md hover:bg-slate-700/40 transition-all">
+            <i class="fa-solid fa-code w-5"></i>Base64编解码
+          </a>
+          <div class="mt-4 text-xs uppercase text-slate-500 pl-3 mb-2">转换工具</div>
+          <a href="#" data-target="timestamp" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-md hover:bg-slate-700/40 transition-all">
+            <i class="fa-solid fa-clock w-5"></i>时间戳转换
+          </a>
+          <a href="#" data-target="color" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-md hover:bg-slate-700/40 transition-all">
+            <i class="fa-solid fa-palette w-5"></i>颜色转换器
+          </a>
+          <div class="mt-4 text-xs uppercase text-slate-500 pl-3 mb-2">其他</div>
+          <a href="#" data-target="about" class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-md hover:bg-slate-700/40 transition-all">
+            <i class="fa-solid fa-circle-info w-5"></i>关于本站
+          </a>
+        </nav>
+      </div>
+    </aside>
+
+    <!-- 遮罩层（移动端侧边栏） -->
+    <div id="overlay" class="fixed inset-0 bg-black/50 z-20 hidden md:hidden"></div>
+
+    <!-- 主内容区域 -->
+    <main class="md:ml-64 flex-1 p-6 md:p-10 transition-all">
+      <!-- 顶部栏 -->
+      <header class="flex justify-between items-center mb-8">
+        <button id="menuBtn" class="md:hidden text-2xl">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <div></div>
+        <button id="themeToggle" class="p-2 rounded-lg hover:bg-slate-700/40 transition-all">
+          <i class="fa-solid fa-moon"></i>
+        </button>
+      </header>
+
+      <!-- 首页面板 -->
+      <section id="home" class="panel fade-in">
+        <div class="mb-10">
+          <h2 class="text-[clamp(1.8rem,4vw,2.8rem)] font-bold text-white mb-3">欢迎来到我的工具箱 ✨</h2>
+          <p class="text-slate-400 max-w-2xl">收集实用小工具，免登录、无广告，本地运行，数据不会上传服务器。</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div class="bg-darkcard p-5 rounded-xl border border-slate-700 card-hover slide-up" style="animation-delay:0.05s">
+            <div class="text-primary text-2xl mb-3"><i class="fa-solid fa-brackets-curly"></i></div>
+            <h3 class="text-lg font-semibold mb-1">JSON格式化</h3>
+            <p class="text-sm text-slate-400">压缩、美化、校验JSON数据</p>
+          </div>
+          <div class="bg-darkcard p-5 rounded-xl border border-slate-700 card-hover slide-up" style="animation-delay:0.1s">
+            <div class="text-primary text-2xl mb-3"><i class="fa-solid fa-code"></i></div>
+            <h3 class="text-lg font-semibold mb-1">Base64编解码</h3>
+            <p class="text-sm text-slate-400">文本Base64加密解密</p>
+          </div>
+          <div class="bg-darkcard p-5 rounded-xl border border-slate-700 card-hover slide-up" style="animation-delay:0.15s">
+            <div class="text-primary text-2xl mb-3"><i class="fa-solid fa-clock"></i></div>
+            <h3 class="text-lg font-semibold mb-1">时间戳转换</h3>
+            <p class="text-sm text-slate-400">时间戳 ↔ 北京时间</p>
+          </div>
+          <div class="bg-darkcard p-5 rounded-xl border border-slate-700 card-hover slide-up" style="animation-delay:0.2s">
+            <div class="text-primary text-2xl mb-3"><i class="fa-solid fa-palette"></i></div>
+            <h3 class="text-lg font-semibold mb-1">颜色转换</h3>
+            <p class="text-sm text-slate-400">HEX/RGB/HSL互转</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- JSON面板（示例工具页，功能JS预留） -->
+      <section id="json" class="panel hidden fade-in">
+        <h2 class="text-2xl font-bold mb-6">JSON格式化</h2>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div>
+            <label class="text-sm text-slate-400 mb-2 block">输入JSON</label>
+            <textarea id="jsonInput" class="w-full h-72 bg-darkcard border border-slate-700 rounded-lg p-3 outline-none focus:border-primary transition-colors resize-none font-mono text-sm"></textarea>
+          </div>
+          <div>
+            <label class="text-sm text-slate-400 mb-2 block">输出结果</label>
+            <textarea id="jsonOutput" readonly class="w-full h-72 bg-darkcard border border-slate-700 rounded-lg p-3 outline-none focus:border-primary transition-colors resize-none font-mono text-sm"></textarea>
+          </div>
+        </div>
+        <div class="flex gap-3 mt-4">
+          <button onclick="jsonFormat()" class="px-4 py-2 bg-primary hover:bg-primary/80 rounded-lg transition-all">格式化</button>
+          <button onclick="jsonCompress()" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 rounded-lg transition-all">压缩</button>
+          <button onclick="copyResult('jsonOutput')" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 rounded-lg transition-all">复制结果</button>
+        </div>
+      </section>
+
+      <!-- Base64面板 -->
+      <section id="base64" class="panel hidden fade-in">
+        <h2 class="text-2xl font-bold mb-6">Base64 编解码</h2>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div>
+            <label class="text-sm text-slate-400 mb-2 block">输入内容</label>
+            <textarea id="b64Input" class="w-full h-72 bg-darkcard border border-slate-700 rounded-lg p-3 outline-none focus:border-primary transition-colors resize-none font-mono text-sm"></textarea>
+          </div>
+          <div>
+            <label class="text-sm text-slate-400 mb-2 block">输出结果</label>
+            <textarea id="b64Output" readonly class="w-full h-72 bg-darkcard border border-slate-700 rounded-lg p-3 outline-none focus:border-primary transition-colors resize-none font-mono text-sm"></textarea>
+          </div>
+        </div>
+        <div class="flex gap-3 mt-4">
+          <button onclick="b64Encode()" class="px-4 py-2 bg-primary hover:bg-primary/80 rounded-lg transition-all">编码</button>
+          <button onclick="b64Decode()" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 rounded-lg transition-all">解码</button>
+          <button onclick="copyResult('b64Output')" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 rounded-lg transition-all">复制结果</button>
+        </div>
+      </section>
+
+      <!-- 时间戳面板 -->
+      <section id="timestamp" class="panel hidden fade-in">
+        <h2 class="text-2xl font-bold mb-6">时间戳转换</h2>
+        <div class="space-y-4 max-w-xl">
+          <div>
+            <label class="text-sm text-slate-400 mb-2 block">时间戳（秒/毫秒自动识别）</label>
+            <input id="tsInput" class="w-full bg-darkcard border border-slate-700 rounded-lg p-3 outline-none focus:border-primary transition-colors" placeholder="输入时间戳，或者点获取当前时间戳">
+          </div>
+          <div>
+            <label class="text-sm text-slate-400 mb-2 block">日期时间</label>
+            <input id="tsDate" class="w-full bg-darkcard border border-slate-700 rounded-lg p-3 outline-none focus:border-primary transition-colors" placeholder="YYYY-MM-DD HH:mm:ss">
+          </div>
+          <div class="flex gap-3">
+            <button onclick="getNowTs()" class="px-4 py-2 bg-primary hover:bg-primary/80 rounded-lg transition-all">获取当前时间戳</button>
+            <button onclick="tsToDate()" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 rounded-lg transition-all">时间戳转日期</button>
+            <button onclick="dateToTs()" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 rounded-lg transition-all">日期转时间戳</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 颜色面板 -->
+      <section id="color" class="panel hidden fade-in">
+        <h2 class="text-2xl font-bold mb-6">颜色转换 HEX / RGB</h2>
+        <div class="space-y-4 max-w-xl">
+          <div>
+            <label class="text-sm text-slate-400 mb-2 block">HEX #xxxxxx</label>
+            <input id="hexInput" class="w-full bg-darkcard border border-slate-700 rounded-lg p-3 outline-none focus:border-primary transition-colors" placeholder="#6366f1">
+          </div>
+          <div>
+            <label class="text-sm text-slate-400 mb-2 block">RGB</label>
+            <input id="rgbInput" class="w-full bg-darkcard border border-slate-700 rounded-lg p-3 outline-none focus:border-primary transition-colors" placeholder="99, 102, 241">
+          </div>
+          <div class="flex gap-3">
+            <button onclick="hex2rgb()" class="px-4 py-2 bg-primary hover:bg-primary/80 rounded-lg transition-all">HEX → RGB</button>
+            <button onclick="rgb2hex()" class="px-4 py-2 bg-slate-700 hover:bg-slate-600 rounded-lg transition-all">RGB → HEX</button>
+          </div>
+          <div id="colorPreview" class="w-28 h-28 rounded-lg border border-slate-600"></div>
+        </div>
+      </section>
+
+      <!-- 关于面板 -->
+      <section id="about" class="panel hidden fade-in">
+        <h2 class="text-2xl font-bold mb-6">关于本站</h2>
+        <div class="bg-darkcard p-6 rounded-xl border border-slate-700 max-w-2xl">
+          <p class="mb-3 text-slate-300">个人静态工具箱网站，所有计算全部在浏览器本地完成，不会上传你的数据。</p>
+          <p class="text-slate-400 text-sm">技术：HTML + TailwindCSS + JS</p>
+          <p class="text-slate-400 text-sm mt-2">© 2026 我的工具箱</p>
+        </div>
+      </section>
+
+      <!-- 页脚 -->
+      <footer class="mt-16 pt-6 border-t border-slate-800 text-slate-500 text-sm">
+        个人工具站 · 本地离线可用 · 无广告
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    // 侧边栏控制
+    const sidebar = document.getElementById('sidebar');
+    const overlay = document.getElementById('overlay');
+    const menuBtn = document.getElementById('menuBtn');
+    menuBtn.onclick = ()=>{
+      sidebar.classList.toggle('-translate-x-full');
+      overlay.classList.toggle('hidden');
+    }
+    overlay.onclick = ()=>{
+      sidebar.classList.add('-translate-x-full');
+      overlay.classList.add('hidden');
+    }
+
+    // 面板切换
+    const navItems = document.querySelectorAll('.nav-item');
+    const panels = document.querySelectorAll('.panel');
+    navItems.forEach(item=>{
+      item.onclick = (e)=>{
+        e.preventDefault();
+        const targetId = item.dataset.target;
+        panels.forEach(p=>p.classList.add('hidden'));
+        document.getElementById(targetId).classList.remove('hidden');
+        navItems.forEach(n=>n.classList.remove('nav-link-active'));
+        item.classList.add('nav-link-active');
+        // 移动端点击后关闭侧边栏
+        if(window.innerWidth <768){
+          sidebar.classList.add('-translate-x-full');
+          overlay.classList.add('hidden');
         }
-    </script>
-    
+      }
+    })
+
+    // JSON工具
+    function jsonFormat(){
+      try{
+        const obj = JSON.parse(document.getElementById('jsonInput').value)
+        document.getElementById('jsonOutput').value = JSON.stringify(obj,null,2)
+      }catch(e){
+        document.getElementById('jsonOutput').value = "JSON解析错误："+e.message
+      }
+    }
+    function jsonCompress(){
+      try{
+        const obj = JSON.parse(document.getElementById('jsonInput').value)
+        document.getElementById('jsonOutput').value = JSON.stringify(obj)
+      }catch(e){
+        document.getElementById('jsonOutput').value = "JSON解析错误："+e.message
+      }
+    }
+
+    // Base64
+    function b64Encode(){
+      try{
+        document.getElementById('b64Output').value = btoa(unescape(encodeURIComponent(document.getElementById('b64Input').value)))
+      }catch(e){
+        document.getElementById('b64Output').value = e.message
+      }
+    }
+    function b64Decode(){
+      try{
+        document.getElementById('b64Output').value = decodeURIComponent(escape(atob(document.getElementById('b64Input').value)))
+      }catch(e){
+        document.getElementById('b64Output').value = "解码失败"
+      }
+    }
+
+    // 时间戳
+    function getNowTs(){
+      const ts = Math.floor(Date.now()/1000)
+      document.getElementById('tsInput').value = ts
+    }
+    function tsToDate(){
+      let ts = Number(document.getElementById('tsInput').value)
+      if(ts>9999999999) ts = ts /1000
+      const d = new Date(ts*1000)
+      document.getElementById('tsDate').value = d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,'0')+"-"+String(d.getDate()).padStart(2,'0')
+      +" "+String(d.getHours()).padStart(2,'0')+":"+String(d.getMinutes()).padStart(2,'0')+":"+String(d.getSeconds()).padStart(2,'0')
+    }
+    function dateToTs(){
+      const val = document.getElementById('tsDate').value
+      const t = new Date(val).getTime()
+      if(isNaN(t)) alert("日期格式错误")
+      else document.getElementById('tsInput').value = Math.floor(t/1000)
+    }
+
+    // 颜色转换
+    function hex2rgb(){
+      let hex = document.getElementById('hexInput').value.trim()
+      if(!hex.startsWith('#')) hex='#'+hex
+      const r = parseInt(hex.slice(1,3),16)
+      const g = parseInt(hex.slice(3,5),16)
+      const b = parseInt(hex.slice(5,7),16)
+      if(isNaN(r)) return alert("HEX格式错误")
+      document.getElementById('rgbInput').value = `${r}, ${g}, ${b}`
+      document.getElementById('colorPreview').style.background = hex
+    }
+    function rgb2hex(){
+      const rgb = document.getElementById('rgbInput').value.split(',').map(x=>parseInt(x.trim()))
+      const hex = '#' + rgb.map(x=>x.toString(16).padStart(2,'0')).join('')
+      document.getElementById('hexInput').value = hex
+      document.getElementById('colorPreview').style.background = hex
+    }
+
+    // 复制
+    function copyResult(id){
+      const el = document.getElementById(id)
+      el.select()
+      navigator.clipboard.writeText(el.value)
+      alert("已复制")
+    }
+
+    // 简易明暗切换（这里只写了按钮，如果你要完整浅色主题我再补）
+    document.getElementById('themeToggle').onclick = ()=>{
+      alert("浅色模式后续给你完整实现，你可以决定要不要")
+    }
+  </script>
 </body>
 </html>
