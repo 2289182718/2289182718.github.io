@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>我的工具箱</title>
+<style>
+  :root {
+    --nav-h: 60px;
+    --glass: rgba(255, 255, 255, 0.14);
+    --glass-line: rgba(255, 255, 255, 0.24);
+    --accent: #6fd6ff;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    color: #fff;
+    background: #10151f;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* ===== 背景层 ===== */
+  .bg-layer {
+    position: fixed; inset: 0; z-index: -2;
+    background-image: linear-gradient(135deg, #1e3c72, #2a5298);
+    transition: opacity 1.2s ease;
+  }
+  #bgB { opacity: 0; }
+  .bg-glow {
+    position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background: radial-gradient(600px 300px at 15% -10%, rgba(255,255,255,.2), transparent 70%),
+                radial-gradient(500px 320px at 90% 10%, rgba(120,220,255,.16), transparent 70%);
+  }
+
+  /* ===== 导航栏 ===== */
+  .navbar {
+    position: fixed; top: 0; left: 0; right: 0; height: var(--nav-h);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 20px; background: var(--glass); border-bottom: 1px solid var(--glass-line);
+    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    transition: transform 0.35s ease; z-index: 100;
+  }
+  .navbar.hide { transform: translateY(-100%); }
+  .brand { font-size: 18px; font-weight: 700; white-space: nowrap; }
+  .nav-links { display: flex; align-items: center; gap: 6px; }
+  .nav-links a { color: #fff; text-decoration: none; font-size: 14px; padding: 6px 12px; border-radius: 8px; transition: 0.2s; }
+  .nav-links a:hover { background: rgba(255, 255, 255, 0.18); }
+  .btn-theme {
+    border: 1px solid rgba(255, 255, 255, 0.35); background: rgba(255, 255, 255, 0.15);
+    color: #fff; font-size: 14px; padding: 6px 12px; border-radius: 8px; cursor: pointer; transition: 0.2s;
+  }
+  .btn-theme:hover { background: rgba(255, 255, 255, 0.3); }
+
+  /* ===== 主体 ===== */
+  main { max-width: 900px; margin: 0 auto; padding: calc(var(--nav-h) + 44px) 20px 80px; }
+  .hero h1 { font-size: 32px; margin: 0 0 12px; background: linear-gradient(90deg, #fff, #b7e8ff); -webkit-background-clip: text; color: transparent; }
+  .hero p { margin: 0; line-height: 1.8; opacity: 0.88; }
+  .h2 { font-size: 19px; margin: 44px 0 14px; display: flex; align-items: center; gap: 8px; }
+  .h2::before { content: ""; width: 4px; height: 18px; border-radius: 4px; background: var(--accent); }
+
+  /* ===== 工具卡片（直接写在HTML里，保证显示） ===== */
+  .tools { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 16px; }
+  .tool {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    padding: 22px 12px; border-radius: 16px; background: var(--glass); border: 1px solid var(--glass-line);
+    color: #fff; text-decoration: none; font-size: 15px; transition: 0.25s ease;
+  }
+  .tool:hover { transform: translateY(-6px); background: rgba(255, 255, 255, 0.26); border-color: rgba(255, 255, 255, 0.5); box-shadow: 0 14px 28px rgba(0, 0, 0, 0.22); }
+  .tool .icon { font-size: 26px; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; background: rgba(255, 255, 255, 0.16); }
+
+  .tips { background: rgba(0, 0, 0, 0.2); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 14px; padding: 18px; line-height: 1.8; font-size: 14px; }
+
+  /* ===== 悬浮音乐播放器 ===== */
+  .player-fab {
+    position: fixed; right: 20px; bottom: 20px; width: 60px; height: 60px; border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.3); background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(12px); color: #fff; font-size: 26px; cursor: pointer; z-index: 200;
+    display: grid; place-items: center; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.3); transition: 0.3s;
+  }
+  .player-fab:hover { transform: scale(1.08); background: rgba(255, 255, 255, 0.3); }
+  .player-fab.playing { animation: pulse 2s infinite; border-color: var(--accent); }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(111,214,255,0.7); } 70% { box-shadow: 0 0 0 15px rgba(111,214,255,0); } 100% { box-shadow: 0 0 0 0 rgba(111,214,255,0); } }
+
+  .player-panel {
+    position: fixed; right: 20px; bottom: 90px; width: 320px; padding: 20px; border-radius: 20px;
+    background: rgba(18, 22, 32, 0.85); border: 1px solid rgba(255, 255, 255, 0.15);
+    backdrop-filter: blur(20px); box-shadow: 0 22px 46px rgba(0, 0, 0, 0.4); z-index: 200;
+    opacity: 0; visibility: hidden; transform: scale(0.9) translateY(12px); transition: 0.3s; transform-origin: bottom right;
+  }
+  .player-panel.open { opacity: 1; visibility: visible; transform: none; }
+
+  .pv-head { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+  .pv-cover { width: 50px; height: 50px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #4b5a76, #1c2434); display: grid; place-items: center; font-size: 22px; border: 1px solid rgba(255,255,255,0.2); }
+  .pv-cover.spinning { animation: spin 5s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .pv-info { flex: 1; min-width: 0; }
+  .pv-title { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pv-artist { font-size: 12px; opacity: 0.6; margin-top: 4px; }
+
+  /* 进度条区域 */
+  .pv-progress { display: flex; align-items: center; gap: 8px; font-size: 11px; opacity: 0.9; margin-bottom: 10px; }
+  input[type="range"] { -webkit-appearance: none; width: 100%; height: 4px; background: rgba(255,255,255,0.2); border-radius: 4px; outline: none; cursor: pointer; }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 12px; height: 12px; border-radius: 50%; background: #fff; box-shadow: 0 0 8px var(--accent);
+  }
+
+  /* 控制按钮 */
+  .pv-controls { display: flex; align-items: center; justify-content: center; gap: 16px; margin-bottom: 16px; }
+  .pv-controls button { border: none; background: rgba(255,255,255,0.1); color: #fff; border-radius: 50%; cursor: pointer; display: grid; place-items: center; transition: 0.2s; }
+  .pv-controls button:hover { background: rgba(255,255,255,0.25); }
+  .pv-controls .btn-sm { width: 36px; height: 36px; font-size: 14px; }
+  .pv-controls .btn-main { width: 50px; height: 50px; font-size: 20px; background: linear-gradient(135deg, #6fd6ff, #4a7cf0); box-shadow: 0 4px 12px rgba(74, 124, 240, 0.4); }
+  .pv-controls .btn-main:hover { transform: scale(1.05); }
+
+  /* 列表 */
+  .pv-list { border-top: 1px solid rgba(255,255,255,0.1); padding-top: 8px; max-height: 120px; overflow-y: auto; }
+  .pv-list::-webkit-scrollbar { width: 4px; }
+  .pv-list::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.3); border-radius: 4px; }
+  .pv-item { padding: 8px 10px; font-size: 13px; color: #ccc; cursor: pointer; border-radius: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; gap: 8px; }
+  .pv-item:hover { background: rgba(255,255,255,0.1); }
+  .pv-item.active { color: var(--accent); background: rgba(111,214,255,0.1); font-weight: 600; }
+
+  /* 音量 */
+  .pv-vol { display: flex; align-items: center; gap: 8px; font-size: 14px; opacity: 0.8; }
+  .pv-vol input { width: 80px; }
+</style>
+</head>
+<body>
+
+<div class="bg-layer" id="bgA"></div>
+<div class="bg-layer" id="bgB"></div>
+<div class="bg-glow"></div>
+
+<nav class="navbar" id="navbar">
+  <div class="brand">🧰 我的工具箱</div>
+  <div class="nav-links">
+    <a href="#tools">工具</a>
+    <a href="#about">说明</a>
+    <button class="btn-theme" id="themeBtn">换背景</button>
+  </div>
+</nav>
+
+<main>
+  <section class="hero">
+    <h1>常用工具导航</h1>
+    <p>点击下面的按钮即可跳转到对应网站。右下角是音乐播放器（请确保音乐文件和网页在同一目录下）。</p>
+  </section>
+
+  <section id="tools">
+    <div class="h2">我的工具</div>
+    <!-- 这里直接写好了按钮，不用JS生成，绝对不会不显示 -->
+    <div class="tools">
+      <a href="https://github.com" target="_blank" class="tool"><span class="icon">🐙</span><span>GitHub</span></a>
+      <a href="https://chat.deepseek.com" target="_blank" class="tool"><span class="icon">🤖</span><span>DeepSeek</span></a>
+      <a href="https://www.baidu.com" target="_blank" class="tool"><span class="icon">🔍</span><span>百度</span></a>
+      <a href="https://www.bilibili.com" target="_blank" class="tool"><span class="icon">📺</span><span>B 站</span></a>
+      <a href="https://www.zhihu.com" target="_blank" class="tool"><span class="icon">📚</span><span>知乎</span></a>
+      <a href="https://developer.mozilla.org/zh-CN/" target="_blank" class="tool"><span class="icon">📄</span><span>MDN</span></a>
+      <a href="https://www.runoob.com" target="_blank" class="tool"><span class="icon">💻</span><span>菜鸟教程</span></a>
+      <a href="https://www.json.cn" target="_blank" class="tool"><span class="icon">🧩</span><span>JSON</span></a>
+    </div>
+  </section>
+
+  <section id="about">
+    <div class="h2">使用说明</div>
+    <div class="tips">
+      · 把音频文件（如 song1.mp3）和本网页放在同一个文件夹里。<br>
+      · 在代码最下方找到 `playlist` 数组，修改里面的歌名和文件名即可。<br>
+      · 滚动页面时导航栏会自动隐藏，向上滚动恢复。
+    </div>
+  </section>
+</main>
+
+<!-- 音乐播放器面板 -->
+<div class="player-panel" id="playerPanel">
+  <div class="pv-head">
+    <div class="pv-cover" id="pvCover">🎵</div>
+    <div class="pv-info">
+      <div class="pv-title" id="pvTitle">未选择歌曲</div>
+      <div class="pv-artist" id="pvArtist">本地音乐</div>
+    </div>
+  </div>
+  
+  <div class="pv-progress">
+    <span id="pvCur">0:00</span>
+    <input type="range" id="pvSeek" min="0" max="100" step="0.1" value="0">
+    <span id="pvDur">0:00</span>
+  </div>
+
+  <div class="pv-controls">
+    <button id="pvPrev" class="btn-sm" title="上一首">⏮</button>
+    <button id="pvPlay" class="btn-main" title="播放/暂停">▶</button>
+    <button id="pvNext" class="btn-sm" title="下一首">⏭</button>
+  </div>
+
+  <div class="pv-vol">
+    🔊 <input type="range" id="pvVol" min="0" max="1" step="0.05" value="0.8">
+  </div>
+
+  <div class="pv-list" id="pvList"></div>
+</div>
+
+<!-- 悬浮球按钮 -->
+<button class="player-fab" id="playerFab" title="展开/收起播放器">🎵</button>
+
+<!-- 核心音频标签 -->
+<audio id="audio" preload="metadata"></audio>
+
+<script>
+/* ================= 1. 滚动隐藏导航栏 ================= */
+(function () {
+  const navbar = document.getElementById('navbar');
+  let lastY = window.scrollY;
+  window.addEventListener('scroll', function () {
+    const y = window.scrollY;
+    if (y < 80) { navbar.classList.remove('hide'); lastY = y; return; }
+    const diff = y - lastY;
+    if (Math.abs(diff) < 6) return;
+    navbar.classList.toggle('hide', diff > 0);
+    lastY = y;
+  }, { passive: true });
+})();
+
+/* ================= 2. 背景切换 ================= */
+const themes = [
+  ['#1e3c72', '#2a5298'], ['#0f2027', '#2c5364'], ['#42275a', '#734b6d'],
+  ['#134e5e', '#71b280'], ['#232526', '#414345'], ['#8e2de2', '#4a00e0']
+];
+const bgLayers = [document.getElementById('bgA'), document.getElementById('bgB')];
+let curLayer = 0, themeIndex = 0;
+
+function applyTheme(index) {
+  themeIndex = (index + themes.length) % themes.length;
+  const [c1, c2] = themes[themeIndex];
+  const nextLayer = bgLayers[1 - curLayer];
+  nextLayer.style.backgroundImage = `linear-gradient(135deg, ${c1}, ${c2})`;
+  nextLayer.style.opacity = '1';
+  bgLayers[curLayer].style.opacity = '0';
+  curLayer = 1 - curLayer;
+}
+setInterval(() => applyTheme(themeIndex + 1), 8000);
+applyTheme(0);
+document.getElementById('themeBtn').addEventListener('click', () => applyTheme(themeIndex + 1));
+
+
+/* ================= 3. 音乐播放器核心逻辑 ================= */
+
+// 修改这里的歌曲信息（文件名必须和网页在同一文件夹）
+const playlist = [
+  { title: '林忆莲-至少还有你', artist: '林忆莲', src: './林忆莲-至少还有你.mp3' },
+  { title: '示例歌曲二', artist: '未知歌手', src: './song2.mp3' },
+  { title: '示例歌曲三', artist: '未知歌手', src: './song3.mp3' }
+];
+
+const audio = document.getElementById('audio');
+const fab = document.getElementById('playerFab');
+const panel = document.getElementById('playerPanel');
+const pvTitle = document.getElementById('pvTitle');
+const pvArtist = document.getElementById('pvArtist');
+const pvCur = document.getElementById('pvCur');
+const pvDur = document.getElementById('pvDur');
+const pvSeek = document.getElementById('pvSeek');
+const pvPlay = document.getElementById('pvPlay');
+const pvVol = document.getElementById('pvVol');
+const pvList = document.getElementById('pvList');
+const pvCover = document.getElementById('pvCover');
+
+let currentIndex = 0;
+let isSeeking = false;
+
+// 格式化时间 (0:00)
+function formatTime(sec) {
+  if (!isFinite(sec) || sec < 0) return '0:00';
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return `${m}:${s < 10 ? '0' : ''}${s}`;
+}
+
+// 加载歌曲
+function loadTrack(index, autoplay = false) {
+  if (!playlist.length) return;
+  currentIndex = (index + playlist.length) % playlist.length;
+  const song = playlist[currentIndex];
+
+  audio.src = song.src;
+  pvTitle.textContent = song.title;
+  pvArtist.textContent = song.artist || '未知';
+  
+  pvCur.textContent = '0:00';
+  pvDur.textContent = '0:00';
+  pvSeek.value = 0;
+  
+  // 更新列表高亮
+  Array.from(pvList.children).forEach((el, i) => {
+    el.classList.toggle('active', i === currentIndex);
+  });
+
+  if (autoplay) {
+    audio.play().catch(() => console.log('播放失败，可能是找不到文件：' + song.src));
+  }
+}
+
+// 生成播放列表DOM
+playlist.forEach((song, i) => {
+  const div = document.createElement('div');
+  div.className = 'pv-item';
+  div.textContent = `${i + 1}. ${song.title}`;
+  div.addEventListener('click', () => loadTrack(i, true));
+  pvList.appendChild(div);
+});
+
+// 播放/暂停按钮
+function togglePlay() {
+  if (!audio.src) return loadTrack(currentIndex, true);
+  if (audio.paused) {
+    audio.play().catch(() => console.log('无法播放，请检查文件路径'));
+  } else {
+    audio.pause();
+  }
+}
+
+// 监听音频事件
+audio.addEventListener('play', () => {
+  pvPlay.textContent = '⏸'; // 变成暂停图标
+  fab.classList.add('playing');
+  pvCover.classList.add('spinning');
+});
+
+audio.addEventListener('pause', () => {
+  pvPlay.textContent = '▶'; // 变成播放图标
+  fab.classList.remove('playing');
+  pvCover.classList.remove('spinning');
+});
+
+audio.addEventListener('loadedmetadata', () => {
+  pvDur.textContent = formatTime(audio.duration);
+});
+
+audio.addEventListener('timeupdate', () => {
+  if (isSeeking) return;
+  const dur = audio.duration || 0;
+  if (!dur) return;
+  const percent = (audio.currentTime / dur) * 100;
+  pvSeek.value = percent;
+  pvCur.textContent = formatTime(audio.currentTime);
+});
+
+// 自动下一首
+audio.addEventListener('ended', () => {
+  loadTrack(currentIndex + 1, true);
+});
+
+// 拖动进度条
+pvSeek.addEventListener('input', () => {
+  isSeeking = true;
+  const dur = audio.duration || 0;
+  if (dur) pvCur.textContent = formatTime((pvSeek.value / 100) * dur);
+});
+
+pvSeek.addEventListener('change', () => {
+  const dur = audio.duration || 0;
+  if (dur) audio.currentTime = (pvSeek.value / 100) * dur;
+  isSeeking = false;
+});
+
+// 切歌按钮
+document.getElementById('pvPrev').addEventListener('click', () => loadTrack(currentIndex - 1, true));
+document.getElementById('pvNext').addEventListener('click', () => loadTrack(currentIndex + 1, true));
+pvPlay.addEventListener('click', togglePlay);
+
+// 音量控制
+audio.volume = Number(pvVol.value);
+pvVol.addEventListener('input', () => {
+  audio.volume = Number(pvVol.value);
+});
+
+// 悬浮球点击弹出面板
+fab.addEventListener('click', (e) => {
+  e.stopPropagation();
+  panel.classList.toggle('open');
+});
+
+// 点击面板外部关闭面板
+document.addEventListener('click', (e) => {
+  if (panel.classList.contains('open') && !panel.contains(e.target) && e.target !== fab) {
+    panel.classList.remove('open');
+  }
+});
+
+// 初始化第一首歌（等待用户点击播放）
+loadTrack(0, false);
+
+</script>
+</body>
+</html>r
